@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 <style>
 #bgc{position:fixed;inset:0;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none' stroke='%23ffffff'%3E%3Cpath d='M20 20h40v40H20zM40 12l28 28-28 28-28-28z'/%3E%3C/svg%3E");animation:drift 40s linear infinite;inset:-80px}
 @keyframes drift{to{transform:translate(80px,80px)}}
-#app{position:relative;height:100%;max-width:1200px;margin:auto;display:flex;flex-direction:column;gap:6px;padding:max(6px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))}
+#app{position:relative;height:100%;max-width:1200px;margin:auto;display:flex;flex-direction:column;gap:6px;padding:max(6px,var(--discord-safe-area-inset-top,env(safe-area-inset-top))) max(5px,var(--discord-safe-area-inset-right,env(safe-area-inset-right))) max(6px,var(--discord-safe-area-inset-bottom,env(safe-area-inset-bottom))) max(5px,var(--discord-safe-area-inset-left,env(safe-area-inset-left)))}
 header{display:flex;align-items:center;justify-content:space-between;gap:6px}
 h1{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:28px;line-height:1.2;background:linear-gradient(90deg,#1faa59,#fff,#ffd21f,#fff,#1faa59);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
 @keyframes shine{to{background-position:-200% 0}}
@@ -134,6 +134,9 @@ body.menu #drawer{transform:none;visibility:visible;transition:transform .45s cu
 <canvas id="fx"></canvas>
 <div id="modal"><div id="card" role="dialog" aria-modal="true"></div></div>
 <script>
+// Discord Activity: tell the Discord client that the game loaded (same handshake the Embedded App SDK sends)
+(()=>{const frame_id=new URLSearchParams(location.search).get('frame_id');if(!frame_id||window.parent===window)return;
+  (window.parent.opener||window.parent).postMessage([0,{v:1,encoding:'json',client_id:'1587823697316683818',frame_id}],document.referrer||'*')})();
 const WORDS={
 eg:{food:'طعميه فطيره كنافه قطايف بطاطس طماطم جوافه برقوق بليله سوبيا شوربه فسيخه زبادي مانجه بصاره بسكوت جاتوه بغاشه هريسه طحينه تقليه رقاقه فريكه',
 place:'قهاوي شوارع كوبري محطات ميدان سويقه مدرسه جامعه عماره مطروح اسوان زمالك معادي حلوان دمياط غردقه اسيوط جنينه مغسله بدروم سلالم مندره',
