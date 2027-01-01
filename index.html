@@ -69,6 +69,7 @@ h1{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:28px;line-heig
 @keyframes wave{0%,100%{transform:translateY(0)}45%{transform:translateY(-32%) scale(1.06)}72%{transform:translateY(5%)}}
 @keyframes shake{15%{transform:translateX(-8px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
 </style>
+<div id="vsBar"></div>
 <div id="area"><div id="boards"></div></div>
 <style>
 #kb{display:flex;flex-direction:column;gap:5px;direction:ltr;width:100%;max-width:640px;margin:auto}
@@ -126,10 +127,25 @@ body.menu #drawer{transform:none;visibility:visible;transition:transform .45s cu
   <h3 id="hMode"></h3><div class="seg" id="modes"></div>
   <h3 id="hCount"></h3><div class="seg" id="counts"></div>
   <h3></h3>
+  <button class="btn" id="bVs" style="background:var(--ok);color:#fff"></button>
   <button class="btn alt" id="bStats"></button>
   <button class="btn alt" id="bSet"></button>
   <button class="btn" id="bPlay"></button>
 </aside>
+<style>
+body.vs #bMenu,body.vs .status #bNew{visibility:hidden}
+#vsBar:empty{display:none}
+.vsTop{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--dim);gap:6px}
+.vsTop button{background:var(--panel);border-radius:9px;padding:2px 10px}.vsTop b{color:var(--gold);font-size:15px;direction:ltr}
+.vsPl{display:flex;gap:4px;margin-top:4px}
+.vsPl>div{flex:1;min-width:0;background:var(--panel);border-radius:9px;padding:3px;font-size:12px;font-weight:700;text-align:center;border:1.5px solid transparent;overflow:hidden}
+.vsPl>div.self{border-color:var(--ok)}.vsPl>div.gone{opacity:.45}.vsPl b{color:var(--gold)}
+.mini{display:flex;gap:4px;justify-content:center}.mini p{display:flex;gap:1px;margin:0 0 1px;height:4px}.mini i{width:4px;height:4px;background:var(--no);border-radius:1px}.mini i.o{background:var(--ok)}.mini i.m{background:var(--mid)}
+.board{position:relative}.board.taken{opacity:.45}.board.taken::after{content:'🔒 ' attr(data-who);position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:18px;text-shadow:0 2px 6px #000}
+.vsCode{font-size:34px;font-weight:900;letter-spacing:6px;direction:ltr;user-select:text;-webkit-user-select:text}
+.vsSeg{flex-wrap:wrap;justify-content:center;background:var(--bg);margin-top:4px}.vsSeg button{padding:6px 10px}
+.vsRank div{display:flex;justify-content:space-between;background:var(--bg);border-radius:10px;padding:6px 12px;margin-top:5px;font-weight:700}
+</style>
 <div id="toast" role="status"></div>
 <canvas id="fx"></canvas>
 <div id="modal"><div id="card" role="dialog" aria-modal="true"></div></div>
@@ -170,7 +186,7 @@ const one=()=>prefs.count===1?'.1':'';
 const ids=()=>G.answers.map((_,i)=>i);
 const slot=()=>(prefs.mode==='daily'?'d.'+prefs.lang+'.'+today():'g.'+prefs.lang+'.'+prefs.mode)+one();
 function fresh(){return{answers:pick(prefs.mode==='daily'?rng(today()+prefs.lang+one()):Math.random),guesses:[],hints:[],done:false,hard:prefs.hard,time:180,score:0,started:false}}
-const save=()=>store.set(slot(),G);
+const save=()=>{if(!window.VS)store.set(slot(),G)};
 function load(force){stopTimer();cur='';busy=false;let s=force?null:store.get(slot(),null);if(s&&s.done&&prefs.mode!=='daily')s=null;G=s||fresh();save();build();if(prefs.mode==='race'&&G.started)startTimer()}
 const baseTries=()=>prefs.count===1?6:10;
 const maxTries=()=>baseTries()-G.hints.length;
@@ -184,7 +200,7 @@ function seg(id,items,val,fn){$(id).replaceChildren(...items.map(([k,t])=>{const
 function build(){
   const t=L(),en=prefs.lang==='en';document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';
   $('title').textContent=t.title;$('bNew').textContent=t.newbtn;
-  $('hLang').textContent=t.hl;$('hMode').textContent=t.hm;$('hCount').textContent=t.hc;$('bPlay').textContent=t.go;$('bStats').textContent='📊 '+t.stats;$('bSet').textContent='⚙️ '+t.set;
+  $('hLang').textContent=t.hl;$('hMode').textContent=t.hm;$('hCount').textContent=t.hc;$('bPlay').textContent=t.go;$('bStats').textContent='📊 '+t.stats;$('bVs').textContent=en?'⚔️ Challenge friends':'⚔️ تحدي الصحاب';$('bSet').textContent='⚙️ '+t.set;
   seg('langs',[['eg','مصري'],['ar','فصحى'],['en','EN']],prefs.lang,k=>{prefs.lang=k;store.set('prefs',prefs);load()});
   seg('modes',[['daily',t.daily],['free',t.free],['race',t.race]],prefs.mode,k=>{prefs.mode=k;store.set('prefs',prefs);load()});
   seg('counts',[[1,t.one],[4,t.four]],prefs.count,k=>{prefs.count=k;store.set('prefs',prefs);load()});
@@ -225,7 +241,7 @@ function fit(){
 }
 new ResizeObserver(()=>G&&fit()).observe($('area'));
 function press(ch){
-  if(paused())return;
+  if(paused()||(window.VS&&VS.locked()))return;
   if(G.done){results();return}
   if(busy)return;
   if(ch==='⌫'){cur=[...cur].slice(0,-1).join('');beep(220);paint();return}
@@ -239,7 +255,7 @@ function submit(){
   if(prefs.mode==='race'&&!G.started){G.started=true;startTimer()}
   const over=solvedCount()===prefs.count||G.guesses.length>=maxTries();
   if(over&&prefs.mode!=='race'){G.done=true;record(solvedCount()===prefs.count)}
-  save();paint(r);for(let i=0;i<5;i++)beep(300+i*60,.08,i*.13);
+  save();paint(r);if(window.VS)VS.progress();for(let i=0;i<5;i++)beep(300+i*60,.08,i*.13);
   const game=G;
   setTimeout(()=>{if(game!==G)return;paint();
     for(const b of ids())if(solvedAt(b)===r)tiles[b][r].cells.forEach(c=>c.className='t ok wave');
@@ -254,7 +270,7 @@ $('shade').onclick=$('bPlay').onclick=()=>menu(false);
 function startTimer(){stopTimer();timer=setInterval(()=>{if(document.hidden||paused())return;G.time--;if(G.time<=10&&G.time>0)beep(880,.05);if(G.time<=0){G.time=0;G.done=true;stopTimer();record(false);paint();results()}save();paintInfo()},1000)}
 function stopTimer(){clearInterval(timer)}
 const statsOf=()=>Object.assign({played:0,wins:0,streak:0,best:0,last:'',dist:{},race:0},store.get('stats.'+prefs.lang+one(),{}));
-function record(won){const s=statsOf();
+function record(won){if(window.VS)return;const s=statsOf();
   if(prefs.mode==='race'){s.race=Math.max(s.race,G.score+solvedCount())}
   else{s.played++;if(won){s.wins++;s.dist[G.guesses.length]=(s.dist[G.guesses.length]||0)+1}
     if(prefs.mode==='daily'){const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');s.streak=won?(s.last===ys?s.streak+1:1):0;if(won)s.last=today();s.best=Math.max(s.best,s.streak)}}
@@ -270,7 +286,7 @@ function shareText(){const t=L(),E={ok:'🟩',mid:'🟨',no:'⬛'};let out=t.tit
   if(prefs.mode==='race')return out+t.solved+': '+(G.score+solvedCount());
   out+=(solvedCount()===prefs.count?G.guesses.length:'X')+'/'+maxTries()+'\n';
   for(const b of ids()){const at=solvedAt(b);out+='\n'+(b+1)+') '+(at>=0?at+1:'X')+'\n';G.guesses.slice(0,at>=0?at+1:10).forEach(g=>{out+=score(g,G.answers[b]).map(x=>E[x]).join('')+'\n'})}return out}
-function results(){const t=L(),race=prefs.mode==='race',won=!race&&solvedCount()===prefs.count;
+function results(){if(window.VS)return;const t=L(),race=prefs.mode==='race',won=!race&&solvedCount()===prefs.count;
   const head=race?t.over:won?t.win:t.lose;
   modal('<h2>'+head+'</h2>'+(won?'<p>'+t.praise[Math.floor(Math.random()*t.praise.length)]+'</p>':'')+(race?'<p>'+t.solved+': <b>'+(G.score+solvedCount())+'</b></p>':'')+
     '<div class="words">'+G.answers.map((w,b)=>'<span class="'+(solvedAt(b)<0?'miss':'')+'">'+(prefs.lang==='en'?w.toUpperCase():w)+'</span>').join('')+'</div><div id="gift"></div>'+statsHTML()+btn('mShare',t.share)+btn('mAgain',prefs.mode==='daily'?t.gofree:t.again)+btn('mClose',t.close,true));
@@ -289,11 +305,11 @@ function newWord(){if(prefs.mode==='daily'){prefs.mode='free';store.set('prefs',
 $('bNew').onclick=e=>{e.currentTarget.blur();if(busy)return;const t=L();
   if(prefs.mode==='daily'||G.done||!G.guesses.length){newWord();return}
   modal('<h2>'+t.newq+'</h2>'+btn('mYes',t.yes)+btn('mClose',prefs.lang==='en'?'Cancel':'لأ، كمّل',true));$('mYes').onclick=()=>{close();newWord()};$('mClose').onclick=close};
-$('modal').onclick=e=>{if(e.target===$('modal')&&!$('oHard'))close()};
+$('modal').onclick=e=>{if(!window.VS&&e.target===$('modal')&&!$('oHard'))close()};
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(document.body.classList.contains('menu')){if(e.key==='Escape')menu(false);return}
-  if($('modal').classList.contains('open')){if(e.key==='Escape')($('mClose')).click();return}
+  if($('modal').classList.contains('open')){if(e.key==='Escape'&&!window.VS&&$('mClose'))$('mClose').click();return}
   if(e.key==='Enter'){e.preventDefault();press('⏎')}else if(e.key==='Backspace'){e.preventDefault();press('⌫')}
   else if(prefs.lang==='en'){if(/^[a-z]$/i.test(e.key))press(e.key.toLowerCase())}
   else if(/^[\u0621-\u064A]$/.test(e.key))press(e.key);
@@ -304,9 +320,10 @@ function burst(n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)retur
   for(let i=0;i<n;i++)parts.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:Math.random()*6+4,a:Math.random()*6,c:C[i%5]});
   if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}}
 let last=0;function tick(now){const k=Math.min(3,Math.max(0,now-last)/16.7);last=now;cx.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.y<fx.height+20);for(const p of parts){p.vy+=.3*k;p.vx*=Math.pow(.99,k);p.x+=p.vx*k;p.y+=p.vy*k;p.a+=.15*k;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()}raf=parts.length?requestAnimationFrame(tick):0}
-let day=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==day){day=today();if(prefs.mode==='daily'){close();load()}}});
+let day=today();document.addEventListener('visibilitychange',()=>{if(!window.VS&&!document.hidden&&today()!==day){day=today();if(prefs.mode==='daily'){close();load()}}});
 document.addEventListener('touchstart',()=>{},{passive:true});
 load();
 </script>
+<script src="versus.js"></script>
 </body>
 </html>
