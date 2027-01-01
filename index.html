@@ -65,7 +65,7 @@ h1{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:28px;line-heig
 .peg i{font-style:normal;color:var(--ok)}.peg em{font-style:normal;color:var(--mid);margin-left:4px}
 .row.shake{animation:shake .55s cubic-bezier(.36,.07,.19,.97)}
 @keyframes pop{0%{transform:scale(.86)}55%{transform:scale(1.09)}100%{transform:scale(1)}}
-@keyframes flip{0%{transform:perspective(300px) rotateX(0);background:#161616;color:#fff}49.9%{background:#161616;color:#fff}50%{transform:perspective(300px) rotateX(90deg);background:var(--c);color:var(--f)}100%{transform:perspective(300px) rotateX(0);background:var(--c);color:var(--f)}}
+@keyframes flip{0%{transform:perspective(300px) rotateX(0);background:var(--panel);color:var(--text)}49.9%{background:var(--panel);color:var(--text)}50%{transform:perspective(300px) rotateX(90deg);background:var(--c);color:var(--f)}100%{transform:perspective(300px) rotateX(0);background:var(--c);color:var(--f)}}
 @keyframes wave{0%,100%{transform:translateY(0)}45%{transform:translateY(-32%) scale(1.06)}72%{transform:translateY(5%)}}
 @keyframes shake{15%{transform:translateX(-8px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
 </style>
@@ -103,6 +103,11 @@ h1{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:28px;line-heig
 .words{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
 .words span{background:var(--bg);border-radius:9px;padding:3px 12px;font-weight:900}
 .words span.miss{outline:1.5px solid var(--mid)}
+.means{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.means li{background:var(--bg);border-radius:9px;padding:6px 12px;display:flex;flex-direction:column}
+.means li.miss{outline:1.5px solid var(--mid)}
+.means b{font-weight:900;font-size:1.1em}
+.means span{font-size:.85em;opacity:.8}
 .btn{display:block;width:100%;margin-top:8px;padding:9px;border-radius:13px;background:var(--gold);color:#000;font-weight:900}
 .btn.alt{background:var(--bg);color:var(--text)}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:14px;text-align:start}
@@ -145,10 +150,20 @@ body.vs #bMenu,body.vs .status #bNew{visibility:hidden}
 .vsCode{font-size:34px;font-weight:900;letter-spacing:6px;direction:ltr;user-select:text;-webkit-user-select:text}
 .vsSeg{flex-wrap:wrap;justify-content:center;background:var(--bg);margin-top:4px}.vsSeg button{padding:6px 10px}
 .vsRank div{display:flex;justify-content:space-between;background:var(--bg);border-radius:10px;padding:6px 12px;margin-top:5px;font-weight:700}
+html.light{--bg:#f4f1e8;--panel:#fff;--line:#c9c3b4;--text:#141414;--dim:#55524a;--no:#787878}
+.light h1{background-image:linear-gradient(90deg,#14753f,#141414,#a87d00,#141414,#14753f)}
+.light #bgc{filter:invert(1)}
+.light .board{background:#fff}
+.light .t.ok,.light .t.no,.light .t.blind{color:#fff}
+.light .k{color:#fff}.light .k.wide{color:#000}
+.light #card h2,.light #info b,.light .vsTop b,.light .vsPl b{color:#8a6600}
+.light #toast{color:#fff}
+.light .board.taken::after{color:#fff}
 </style>
 <div id="toast" role="status"></div>
 <canvas id="fx"></canvas>
 <div id="modal"><div id="card" role="dialog" aria-modal="true"></div></div>
+<script src="meanings.js?v=1"></script>
 <script>
 // Discord Activity: tell the Discord client that the game loaded (same handshake the Embedded App SDK sends)
 (()=>{const frame_id=new URLSearchParams(location.search).get('frame_id');if(!frame_id||window.parent===window)return;
@@ -172,9 +187,9 @@ const POOL={};
 for(const l in WORDS){POOL[l]={};const seen=new Set();for(const c in WORDS[l])POOL[l][c]=WORDS[l][c].split(' ').filter(w=>{const n=norm(w);if([...n].length!==5||seen.has(n))return false;seen.add(n);return true})}
 const KEYS={ar:['ضصثقفغعهخحجد','شسيبلاتنمكط','⏎ئءؤرىةوزظذ⌫'],en:['qwertyuiop','asdfghjkl','⏎zxcvbnm⌫']};
 const UI={
-ar:{title:'رُباعية',newbtn:'🔄 كلمة جديدة',hl:'اللغة',hm:'طريقة اللعب',hc:'عدد الكلمات',go:'يلا العب',one:'كلمة',four:'٤ كلمات',daily:'كلمة اليوم',free:'لعب حر',race:'سباق ٣ دقايق',tries:'المحاولات',solved:'اتحلت',time:'الوقت',short:'الكلمة لازم ٥ حروف',hint:'تلميح: الحرف «{c}» في مكانه باللوحة {b}. خصم محاولة',nohint:'مفيش تلميح متاح دلوقتي',win:'يا سلام عليك! 🎉',lose:'معلش، المرة الجاية',over:'الوقت خلص ⏱️',stats:'إحصائياتك',played:'لعبت',rate:'نسبة الفوز',streak:'ورا بعض',best:'أطول سلسلة',rbest:'أحسن سباق',dist:'كسبت في كام محاولة',set:'الإعدادات',hard:'مستوى غلس (عدد من غير أماكن)',sound:'الأصوات',cat:'قسم اللعب الحر والسباق',cats:{all:'الكل',food:'أكل',place:'أماكن',thing:'حاجات',life:'من الحياة'},prize:'رسالة الجايزة (تظهر لما تكسب)',close:'تمام',share:'انسخ نتيجتك',copied:'اتنسخت ✅',copy:'انسخها من هنا',again:'العب تاني',gofree:'العب لعب حر',gift:'جايزتك 🎁',newq:'تبدأ من جديد؟',yes:'أيوه، كلمات جديدة',onlyfree:'كلمة اليوم مرة واحدة في اليوم',
+ar:{title:'رُباعية',newbtn:'🔄 كلمة جديدة',hl:'اللغة',hm:'طريقة اللعب',hc:'عدد الكلمات',go:'يلا العب',one:'كلمة',four:'٤ كلمات',daily:'كلمة اليوم',free:'لعب حر',race:'سباق ٣ دقايق',tries:'المحاولات',solved:'اتحلت',time:'الوقت',short:'الكلمة لازم ٥ حروف',hint:'تلميح: الحرف «{c}» في مكانه باللوحة {b}. خصم محاولة',nohint:'مفيش تلميح متاح دلوقتي',win:'يا سلام عليك! 🎉',lose:'معلش، المرة الجاية',over:'الوقت خلص ⏱️',stats:'إحصائياتك',played:'لعبت',rate:'نسبة الفوز',streak:'ورا بعض',best:'أطول سلسلة',rbest:'أحسن سباق',dist:'كسبت في كام محاولة',set:'الإعدادات',hard:'مستوى غلس (عدد من غير أماكن)',sound:'الأصوات',light:'الوضع النهاري ☀️',vib:'الاهتزاز 📳',cat:'قسم اللعب الحر والسباق',cats:{all:'الكل',food:'أكل',place:'أماكن',thing:'حاجات',life:'من الحياة'},prize:'رسالة الجايزة (تظهر لما تكسب)',close:'تمام',share:'انسخ نتيجتك',copied:'اتنسخت ✅',copy:'انسخها من هنا',again:'العب تاني',gofree:'العب لعب حر',gift:'جايزتك 🎁',newq:'تبدأ من جديد؟',yes:'أيوه، كلمات جديدة',onlyfree:'كلمة اليوم مرة واحدة في اليوم',
 praise:['دماغك عالية','الله ينور','معلم والله','ولا غلطة']},
-en:{title:'Quartet',newbtn:'🔄 New word',hl:'Language',hm:'Mode',hc:'Words',go:'Play',one:'1 word',four:'4 words',daily:'Daily',free:'Free play',race:'3-min race',tries:'Tries',solved:'Solved',time:'Time',short:'Words have 5 letters',hint:'Hint: "{c}" is in place on board {b}. Costs one try',nohint:'No hint available now',win:'Brilliant! 🎉',lose:'Next time!',over:"Time's up ⏱️",stats:'Your stats',played:'Played',rate:'Win %',streak:'Streak',best:'Best streak',rbest:'Best race',dist:'Wins by number of tries',set:'Settings',hard:'Hard mode (counts, no positions)',sound:'Sounds',cat:'Category for free play and race',cats:{all:'All',food:'Food',place:'Places',thing:'Things',life:'Life'},prize:'Prize message (shown when you win)',close:'Done',share:'Copy result',copied:'Copied ✅',copy:'Copy it from here',again:'Play again',gofree:'Free play',gift:'Your prize 🎁',newq:'Start over?',yes:'Yes, new words',onlyfree:'The daily puzzle is once a day',praise:['Sharp mind','Well played','Superb','Flawless']}};
+en:{title:'Quartet',newbtn:'🔄 New word',hl:'Language',hm:'Mode',hc:'Words',go:'Play',one:'1 word',four:'4 words',daily:'Daily',free:'Free play',race:'3-min race',tries:'Tries',solved:'Solved',time:'Time',short:'Words have 5 letters',hint:'Hint: "{c}" is in place on board {b}. Costs one try',nohint:'No hint available now',win:'Brilliant! 🎉',lose:'Next time!',over:"Time's up ⏱️",stats:'Your stats',played:'Played',rate:'Win %',streak:'Streak',best:'Best streak',rbest:'Best race',dist:'Wins by number of tries',set:'Settings',hard:'Hard mode (counts, no positions)',sound:'Sounds',light:'Light mode ☀️',vib:'Vibration 📳',cat:'Category for free play and race',cats:{all:'All',food:'Food',place:'Places',thing:'Things',life:'Life'},prize:'Prize message (shown when you win)',close:'Done',share:'Copy result',copied:'Copied ✅',copy:'Copy it from here',again:'Play again',gofree:'Free play',gift:'Your prize 🎁',newq:'Start over?',yes:'Yes, new words',onlyfree:'The daily puzzle is once a day',praise:['Sharp mind','Well played','Superb','Flawless']}};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('rb.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('rb.'+k,JSON.stringify(v))}catch(e){}}};
 let prefs=Object.assign({lang:'eg',mode:'daily',hard:false,sound:true,cat:'all',prize:'',count:4},store.get('prefs',{}));
 let G,cur='',busy=false,timer=null,tiles=[],keyEls={};
@@ -240,17 +255,24 @@ function fit(){
   const s=$('boards').style;s.gridTemplateColumns='repeat('+best.cols+',auto)';s.setProperty('--w',Math.floor(best.w)+'px');s.setProperty('--h',Math.floor(best.h)+'px');
 }
 new ResizeObserver(()=>G&&fit()).observe($('area'));
+const ICONS={food:['🍕','🍓','🥙','🍩'],place:['🏠','🌴','🗼','📍'],thing:['🎁','⭐','🔑','💡'],life:['❤️','✨','😂','🎉'],ramadan:['🏮','🌙','⭐','✨']};
+function iconsFor(word){if(['فانوس','قطايف','كنافه','سوبيا','عيديه'].includes(word))return ICONS.ramadan;
+  const cats=WORDS[prefs.lang]||{};return ICONS[Object.keys(cats).find(c=>cats[c].split(' ').includes(word))]}
+const buzz=p=>{if(prefs.vibrate!==false&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+const shakeRow=el=>{if(!calm()&&el.animate)el.animate([0,-9,8,-6,4,0].map(x=>({transform:'translateX('+x+'px)'})),{duration:500})};
+function dance(){if(calm())return;[...$('boards').children].forEach((b,i)=>b.animate&&b.animate([{transform:'none'},{transform:'translateY(-14px) rotate(-3deg)'},{transform:'none'},{transform:'translateY(-9px) rotate(3deg)'},{transform:'none'}],{duration:900,delay:i*90,easing:'ease-in-out'}))}
+const theme=()=>{document.documentElement.classList.toggle('light',!!prefs.light);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=prefs.light?'#f4f1e8':'#050505'};
 function press(ch){
   if(paused()||(window.VS&&VS.locked()))return;
   if(G.done){results();return}
   if(busy)return;
   if(ch==='⌫'){cur=[...cur].slice(0,-1).join('');beep(220);paint();return}
   if(ch==='⏎'){submit();return}
-  if([...cur].length<5){cur+=ch;beep(420+[...cur].length*40,.05);paint()}
+  if([...cur].length<5){cur+=ch;buzz(8);beep(420+[...cur].length*40,.05);paint()}
 }
 function submit(){
   const r=G.guesses.length;
-  if([...cur].length<5){toast(L().short);beep(130,.18);for(const b of ids()){const x=tiles[b][r].row;x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake')}return}
+  if([...cur].length<5){toast(L().short);beep(130,.18);buzz([40,40,40]);for(const b of ids()){const x=tiles[b][r].row;x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake')}return}
   const before=solvedCount();G.guesses.push(cur);cur='';busy=true;
   if(prefs.mode==='race'&&!G.started){G.started=true;startTimer()}
   const over=solvedCount()===prefs.count||G.guesses.length>=maxTries();
@@ -259,7 +281,9 @@ function submit(){
   const game=G;
   setTimeout(()=>{if(game!==G)return;paint();
     for(const b of ids())if(solvedAt(b)===r)tiles[b][r].cells.forEach(c=>c.className='t ok wave');
-    if(solvedCount()>before){[523,659,784].forEach((f,i)=>beep(f,.15,i*.09));burst(50)}
+    if(solvedCount()>before){[523,659,784].forEach((f,i)=>beep(f,.15,i*.09));buzz([50,40,90]);burst(60,iconsFor(G.answers[ids().find(b=>solvedAt(b)===r)]))}
+    else if(ids().every(b=>(solvedAt(b)>=0&&solvedAt(b)<r)||score(G.guesses[r],G.answers[b]).every(x=>x==='no'))){ids().forEach(b=>shakeRow(tiles[b][r].row));buzz([40,40,40])}
+    if(over&&prefs.mode!=='race'&&solvedCount()===prefs.count)dance();
     if(over&&prefs.mode==='race'){toast(G.answers.join(' • '),1600);setTimeout(()=>{if(game!==G)return;G.score+=solvedCount();G.answers=pick(Math.random);G.guesses=[];G.hints=[];save();busy=false;build()},1500);return}
     busy=false;if(over)setTimeout(()=>{if(game===G)results()},700)},1250);
 }
@@ -286,20 +310,23 @@ function shareText(){const t=L(),E={ok:'🟩',mid:'🟨',no:'⬛'};let out=t.tit
   if(prefs.mode==='race')return out+t.solved+': '+(G.score+solvedCount());
   out+=(solvedCount()===prefs.count?G.guesses.length:'X')+'/'+maxTries()+'\n';
   for(const b of ids()){const at=solvedAt(b);out+='\n'+(b+1)+') '+(at>=0?at+1:'X')+'\n';G.guesses.slice(0,at>=0?at+1:10).forEach(g=>{out+=score(g,G.answers[b]).map(x=>E[x]).join('')+'\n'})}return out}
+// each answer with its meaning; words players made up in a duel have none
+function meaningsHTML(words,miss){const en=prefs.lang==='en',m=(window.MEAN||{})[prefs.lang]||{};
+  return '<ul class="means">'+words.map((w,b)=>{const d=Object.prototype.hasOwnProperty.call(m,w)?m[w]:'';return '<li'+(miss&&miss(b)?' class="miss"':'')+'><b>'+(en?w.toUpperCase():w).replace(/[&<>"]/g,'')+'</b>'+(d?'<span dir="rtl">'+d+'</span>':'')+'</li>'}).join('')+'</ul>'}
 function results(){if(window.VS)return;const t=L(),race=prefs.mode==='race',won=!race&&solvedCount()===prefs.count;
   const head=race?t.over:won?t.win:t.lose;
   modal('<h2>'+head+'</h2>'+(won?'<p>'+t.praise[Math.floor(Math.random()*t.praise.length)]+'</p>':'')+(race?'<p>'+t.solved+': <b>'+(G.score+solvedCount())+'</b></p>':'')+
-    '<div class="words">'+G.answers.map((w,b)=>'<span class="'+(solvedAt(b)<0?'miss':'')+'">'+(prefs.lang==='en'?w.toUpperCase():w)+'</span>').join('')+'</div><div id="gift"></div>'+statsHTML()+btn('mShare',t.share)+btn('mAgain',prefs.mode==='daily'?t.gofree:t.again)+btn('mClose',t.close,true));
-  if(won){burst(220);if(prefs.prize){const g=$('gift');g.innerHTML='<p></p><div class="words"><span></span></div>';g.firstChild.textContent=t.gift;g.querySelector('span').textContent=prefs.prize}}
+    meaningsHTML(G.answers,b=>solvedAt(b)<0)+'<div id="gift"></div>'+statsHTML()+btn('mShare',t.share)+btn('mAgain',prefs.mode==='daily'?t.gofree:t.again)+btn('mClose',t.close,true));
+  if(won){burst(220,iconsFor(G.answers[0]));if(prefs.prize){const g=$('gift');g.innerHTML='<p></p><div class="words"><span></span></div>';g.firstChild.textContent=t.gift;g.querySelector('span').textContent=prefs.prize}}
   $('mShare').onclick=()=>{const s=shareText();const fail=()=>{if($('ta'))return;const a=document.createElement('textarea');a.id='ta';a.className='field';a.rows=6;a.readOnly=true;a.value=s;$('mShare').before(a);a.select();toast(t.copy)};try{navigator.clipboard.writeText(s).then(()=>toast(t.copied),fail)}catch(e){fail()}};
   $('mAgain').onclick=()=>{close();if(prefs.mode==='daily'){prefs.mode='free';store.set('prefs',prefs);load()}else load(true)};
   $('mClose').onclick=close}
 $('bStats').onclick=e=>{e.currentTarget.blur();if(busy)return;menu(false);modal('<h2>'+L().stats+'</h2>'+statsHTML()+btn('mClose',L().close));$('mClose').onclick=close};
 $('bSet').onclick=e=>{e.currentTarget.blur();if(busy)return;menu(false);const t=L();
-  modal('<h2>'+t.set+'</h2><label class="opt">'+t.hard+'<input type="checkbox" id="oHard"></label><label class="opt">'+t.sound+'<input type="checkbox" id="oSound"></label><p>'+t.cat+'</p><div class="bar"><div class="seg" id="oCat" style="flex-wrap:wrap;justify-content:center"></div></div><p>'+t.prize+'</p><input class="field" id="oPrize" maxlength="120">'+btn('mClose',t.close));
+  modal('<h2>'+t.set+'</h2><label class="opt">'+t.hard+'<input type="checkbox" id="oHard"></label><label class="opt">'+t.sound+'<input type="checkbox" id="oSound"></label><label class="opt">'+t.light+'<input type="checkbox" id="oLight"></label>'+(navigator.vibrate?'<label class="opt">'+t.vib+'<input type="checkbox" id="oVib"></label>':'')+'<p>'+t.cat+'</p><div class="bar"><div class="seg" id="oCat" style="flex-wrap:wrap;justify-content:center"></div></div><p>'+t.prize+'</p><input class="field" id="oPrize" maxlength="120">'+btn('mClose',t.close));
   let cat=prefs.cat;const cats=()=>seg('oCat',Object.entries(t.cats),cat,k=>{cat=k;cats()});cats();
-  $('oHard').checked=prefs.hard;$('oSound').checked=prefs.sound;$('oPrize').value=prefs.prize;
-  $('mClose').onclick=()=>{const catChanged=cat!==prefs.cat;Object.assign(prefs,{hard:$('oHard').checked,sound:$('oSound').checked,prize:$('oPrize').value.trim(),cat});store.set('prefs',prefs);close();
+  $('oHard').checked=prefs.hard;$('oSound').checked=prefs.sound;$('oLight').checked=!!prefs.light;$('oLight').onchange=()=>{prefs.light=$('oLight').checked;theme()};if($('oVib'))$('oVib').checked=prefs.vibrate!==false;$('oPrize').value=prefs.prize;
+  $('mClose').onclick=()=>{const catChanged=cat!==prefs.cat;Object.assign(prefs,{hard:$('oHard').checked,sound:$('oSound').checked,light:$('oLight').checked,vibrate:$('oVib')?$('oVib').checked:prefs.vibrate,prize:$('oPrize').value.trim(),cat});store.set('prefs',prefs);close();
     if(catChanged&&prefs.mode!=='daily')load(true);else if(!G.guesses.length&&G.hard!==prefs.hard){G.hard=prefs.hard;save();build()}}};
 function newWord(){if(prefs.mode==='daily'){prefs.mode='free';store.set('prefs',prefs)}load(true)}
 $('bNew').onclick=e=>{e.currentTarget.blur();if(busy)return;const t=L();
@@ -316,14 +343,15 @@ addEventListener('keydown',e=>{
   else if(/^(لا|لأ|لإ|لآ|ﻻ|ﻷ|ﻹ|ﻵ)$/.test(e.key)){press('ل');press('ا')}
 });
 const fx=$('fx'),cx=fx.getContext('2d');let parts=[],raf=0;
-function burst(n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;fx.width=innerWidth;fx.height=innerHeight;const C=['#1faa59','#ffd21f','#ffffff','#1faa59','#ffd21f'];
-  for(let i=0;i<n;i++)parts.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:Math.random()*6+4,a:Math.random()*6,c:C[i%5]});
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function burst(n,icons){if(calm())return;fx.width=innerWidth;fx.height=innerHeight;const C=['#1faa59','#ffd21f','#ffffff','#1faa59','#ffd21f'];
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:Math.random()*6+4,a:Math.random()*6,c:C[i%5],e:icons&&i%3===0?icons[(i/3)%icons.length]:''});
   if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}}
-let last=0;function tick(now){const k=Math.min(3,Math.max(0,now-last)/16.7);last=now;cx.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.y<fx.height+20);for(const p of parts){p.vy+=.3*k;p.vx*=Math.pow(.99,k);p.x+=p.vx*k;p.y+=p.vy*k;p.a+=.15*k;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()}raf=parts.length?requestAnimationFrame(tick):0}
+let last=0;function tick(now){const k=Math.min(3,Math.max(0,now-last)/16.7);last=now;cx.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.y<fx.height+20);for(const p of parts){p.vy+=.3*k;p.vx*=Math.pow(.99,k);p.x+=p.vx*k;p.y+=p.vy*k;p.a+=.15*k;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);if(p.e){cx.font=(p.r*2+12)+'px sans-serif';cx.fillText(p.e,-p.r,p.r)}else{cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2)}cx.restore()}raf=parts.length?requestAnimationFrame(tick):0}
 let day=today();document.addEventListener('visibilitychange',()=>{if(!window.VS&&!document.hidden&&today()!==day){day=today();if(prefs.mode==='daily'){close();load()}}});
 document.addEventListener('touchstart',()=>{},{passive:true});
-load();
+theme();load();
 </script>
-<script src="versus.js?v=3"></script>
+<script src="versus.js?v=4"></script>
 </body>
 </html>

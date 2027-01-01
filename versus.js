@@ -12,7 +12,7 @@ const params=new URLSearchParams(location.search),inDiscord=location.hostname.en
 // Discord's proxy is picky about the path, so try each form in turn
 const PROXY='wss://'+location.host;
 const BROKERS=inDiscord?['/.proxy/mqtt','/.proxy/mqtt/','/mqtt','/mqtt/'].map(p=>PROXY+p):['wss://public.cloud.shiftr.io'];
-const VER='v3';
+const VER='v4';
 let netErr='';
 
 // ---- minimal MQTT 3.1.1 over WebSocket (QoS 0) ----
@@ -235,7 +235,7 @@ function render(){
     on('vSend',()=>{const w=$('vWord').value.trim().toLowerCase().replace(/[\u064B-\u0652]/g,'');if(!valid(w)){toast(x.bad);return}myWord=w;sendMe();shownKey='';render()});
   }else if(S.phase==='between'){
     bar();
-    modal_('<h2>'+x.round+' '+S.round+'/'+S.total+'</h2><p>'+x.was+'</p><div class="words">'+S.answers.map(w=>'<span>'+esc(prefs.lang==='en'?w.toUpperCase():w)+'</span>').join('')+'</div>'+ranking()+leaveBtn);
+    modal_('<h2>'+x.round+' '+S.round+'/'+S.total+'</h2><p>'+x.was+'</p>'+meaningsHTML(S.answers)+ranking()+leaveBtn);
   }else{
     modal_('<h2>'+x.end+' 🏆</h2>'+ranking()+(isHost?btn('vAgain',x.again):'<p>'+x.waithost+'</p>')+leaveBtn);
     on('vAgain',()=>{S.phase='lobby';S.rid='';myWord='';broadcast();render()});
