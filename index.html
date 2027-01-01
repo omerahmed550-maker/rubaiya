@@ -132,6 +132,7 @@ body.menu #drawer{transform:none;visibility:visible;transition:transform .45s cu
   <h3 id="hMode"></h3><div class="seg" id="modes"></div>
   <h3 id="hCount"></h3><div class="seg" id="counts"></div>
   <h3></h3>
+  <button class="btn alt" id="bHome"></button>
   <button class="btn" id="bVs" style="background:var(--ok);color:#fff"></button>
   <button class="btn alt" id="bStats"></button>
   <button class="btn alt" id="bSet"></button>
@@ -177,6 +178,15 @@ html.ramadan{--bg:#0a1235;--panel:#141f52;--line:#8a7430;--dim:#e5d9a8}
 #splash i{font-style:normal;width:44px;height:52px;border-radius:10px;display:grid;place-items:center;font:900 30px Lalezar,Cairo,sans-serif;animation:gather .7s cubic-bezier(.22,1,.36,1) both}
 @keyframes gather{from{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--a))}}
 @keyframes gone{to{opacity:0;visibility:hidden}}
+#home{position:fixed;inset:0;z-index:3;background:var(--bg);overflow:auto;display:flex;padding:max(16px,var(--discord-safe-area-inset-top,env(safe-area-inset-top))) 16px max(16px,var(--discord-safe-area-inset-bottom,env(safe-area-inset-bottom)));animation:fade .35s both}
+#home .in{margin:auto;width:100%;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:10px}
+#home h2{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:56px;line-height:1.2;color:var(--text)}
+#home .tiles{display:flex;justify-content:center;gap:6px}
+#home .tiles i{width:34px;height:34px;border-radius:8px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+#home .seg{justify-content:center}#home .seg button{flex:1;padding:7px 4px}
+#home .btn{margin-top:0;padding:12px;font-size:16px;border:1.5px solid var(--line)}
+#home .two{display:flex;gap:10px}
 #cardImg{width:100%;border-radius:14px;margin-top:8px;-webkit-touch-callout:default}
 </style>
 <div id="toast" role="status"></div>
@@ -234,7 +244,7 @@ function seg(id,items,val,fn){$(id).replaceChildren(...items.map(([k,t])=>{const
 function build(){
   const t=L(),en=prefs.lang==='en';document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';
   $('title').textContent=t.title;$('bNew').textContent=t.newbtn;
-  $('hLang').textContent=t.hl;$('hMode').textContent=t.hm;$('hCount').textContent=t.hc;$('bPlay').textContent=t.go;$('bStats').textContent='📊 '+t.stats;$('bVs').textContent=en?'⚔️ Challenge friends':'⚔️ تحدي الصحاب';$('bSet').textContent='⚙️ '+t.set;
+  $('hLang').textContent=t.hl;$('hMode').textContent=t.hm;$('hCount').textContent=t.hc;$('bPlay').textContent=t.go;$('bStats').textContent='📊 '+t.stats;$('bHome').textContent=en?'🏠 Home':'🏠 الرئيسية';$('bVs').textContent=en?'⚔️ Challenge friends':'⚔️ تحدي الصحاب';$('bSet').textContent='⚙️ '+t.set;
   seg('langs',[['eg','مصري'],['ar','فصحى'],['en','EN']],prefs.lang,k=>{prefs.lang=k;store.set('prefs',prefs);load()});
   seg('modes',[['daily',t.daily],['free',t.free],['race',t.race]],prefs.mode,k=>{prefs.mode=k;store.set('prefs',prefs);load()});
   seg('counts',[[1,t.one],[4,t.four]],prefs.count,k=>{prefs.count=k;store.set('prefs',prefs);load()});
@@ -332,7 +342,17 @@ function submit(){
     busy=false;if(over)setTimeout(()=>{if(game===G)results()},700)},1250);
 }
 const menu=o=>document.body.classList.toggle('menu',o);
-const paused=()=>$('modal').classList.contains('open')||document.body.classList.contains('menu');
+const paused=()=>!!$('home')||$('modal').classList.contains('open')||document.body.classList.contains('menu');
+function closeHome(){const h=$('home');if(h)h.remove()}
+function showHome(){if(window.VS)return;closeHome();menu(false);const t=L(),en=prefs.lang==='en',d=document.createElement('div');d.id='home';
+  d.innerHTML='<div class="in"><div class="tiles">'+['#1faa59','#ffd21f','#fff','#3d3d3d'].map((c,i)=>'<i style="background:'+c+';border:1.5px solid var(--line);animation-delay:'+i*.2+'s"></i>').join('')+'</div><h2>'+t.title+'</h2><div class="seg" id="hLangs"></div><div class="seg" id="hCounts"></div>'+
+    '<button class="btn" data-m="daily">📅 '+t.daily+'</button><button class="btn alt" data-m="free">🎲 '+t.free+'</button><button class="btn alt" data-m="race">⏱️ '+t.race+'</button><button class="btn" id="hVs" style="background:var(--ok);color:#fff">'+$('bVs').textContent+'</button><div class="two"><button class="btn alt" id="hStats">📊 '+t.stats+'</button><button class="btn alt" id="hSet">⚙️ '+t.set+'</button></div></div>';
+  document.body.append(d);
+  const pickPref=(k,v)=>{prefs[k]=v;store.set('prefs',prefs);load();showHome()};
+  seg('hLangs',[['eg','مصري'],['ar','فصحى'],['en','EN']],prefs.lang,v=>pickPref('lang',v));
+  seg('hCounts',[[1,t.one],[4,t.four]],prefs.count,v=>pickPref('count',v));
+  d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{prefs.mode=b.dataset.m;store.set('prefs',prefs);load();closeHome()});
+  $('hVs').onclick=()=>{closeHome();$('bVs').click()};$('hStats').onclick=()=>$('bStats').click();$('hSet').onclick=()=>$('bSet').click()}
 $('bMenu').onclick=e=>{e.currentTarget.blur();menu(true)};
 $('shade').onclick=$('bPlay').onclick=()=>menu(false);
 function startTimer(){stopTimer();timer=setInterval(()=>{if(document.hidden||paused())return;G.time--;if(G.time<=10&&G.time>0)beep(880,.05);if(G.time<=0){G.time=0;G.done=true;stopTimer();record(false);paint();results()}save();paintInfo()},1000)}
@@ -395,7 +415,8 @@ function burst(n,icons){if(calm())return;fx.width=innerWidth;fx.height=innerHeig
 let last=0;function tick(now){const k=Math.min(3,Math.max(0,now-last)/16.7);last=now;cx.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.y<fx.height+20);for(const p of parts){p.vy+=.3*k;p.vx*=Math.pow(.99,k);p.x+=p.vx*k;p.y+=p.vy*k;p.a+=.15*k;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);if(p.e){cx.font=(p.r*2+12)+'px sans-serif';cx.fillText(p.e,-p.r,p.r)}else{cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2)}cx.restore()}raf=parts.length?requestAnimationFrame(tick):0}
 let day=today();document.addEventListener('visibilitychange',()=>{if(!window.VS&&!document.hidden&&today()!==day){day=today();if(prefs.mode==='daily'){close();load()}}});
 document.addEventListener('touchstart',()=>{},{passive:true});
-theme();splash();load();
+$('bHome').onclick=e=>{e.currentTarget.blur();if(!busy)showHome()};
+theme();splash();load();showHome();
 </script>
 <script src="versus.js?v=4"></script>
 </body>
