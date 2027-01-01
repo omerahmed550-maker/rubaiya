@@ -9,7 +9,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Math.random().toString(36).slice(2,10);
 let me;try{me=sessionStorage.getItem('rb.id')||uid();sessionStorage.setItem('rb.id',me)}catch(e){me=uid()}
 const params=new URLSearchParams(location.search),inDiscord=location.hostname.endsWith('discordsays.com');
-const BROKER=inDiscord?'wss://'+location.host+'/.proxy/mqtt/mqtt':'wss://mqtt.eclipseprojects.io/mqtt';
+const BROKER=inDiscord?'wss://'+location.host+'/.proxy/mqtt':'wss://public.cloud.shiftr.io';
 
 // ---- minimal MQTT 3.1.1 over WebSocket (QoS 0) ----
 const enc=new TextEncoder(),dec=new TextDecoder();
@@ -21,7 +21,7 @@ function connect(topic,onMsg,onReady,onFail){
   function open(){
     try{ws=new WebSocket(BROKER,'mqtt')}catch(e){onFail();return}
     ws.binaryType='arraybuffer';buf=new Uint8Array(0);
-    ws.onopen=()=>ws.send(pkt(0x10,[...str('MQTT'),4,2,0,60,...str('rb'+me+uid())]));
+    ws.onopen=()=>ws.send(pkt(0x10,[...str('MQTT'),4,0xC2,0,60,...str('rb'+me+uid()),...str('public'),...str('public')]));
     ws.onmessage=e=>{const a=new Uint8Array(e.data),m=new Uint8Array(buf.length+a.length);m.set(buf);m.set(a,buf.length);buf=m;
       for(;;){let i=1,len=0,mul=1,d;do{if(i>=buf.length)return;d=buf[i++];len+=(d&127)*mul;mul*=128}while(d&128);if(buf.length<i+len)return;
         const type=buf[0]>>4,body=buf.slice(i,i+len);buf=buf.slice(i+len);
