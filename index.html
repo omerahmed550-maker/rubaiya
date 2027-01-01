@@ -159,6 +159,25 @@ html.light{--bg:#f4f1e8;--panel:#fff;--line:#c9c3b4;--text:#141414;--dim:#55524a
 .light #card h2,.light #info b,.light .vsTop b,.light .vsPl b{color:#8a6600}
 .light #toast{color:#fff}
 .light .board.taken::after{color:#fff}
+html.paper{--bg:#e9dcc0;--panel:#f6eed9;--line:#b7a47e;--text:#3a2a16;--dim:#6b573a}
+.paper .board{background:#f6eed9}
+.paper h1{background-image:linear-gradient(90deg,#14753f,#3a2a16,#8a6600,#3a2a16,#14753f)}
+html.neon{--bg:#070018;--panel:#150a2e;--line:#5b2ea6;--dim:#c9b8ff}
+.neon .board{background:rgba(21,10,46,.9);box-shadow:0 0 12px rgba(140,70,255,.55)}
+.neon .t.typed,.neon .ic{box-shadow:0 0 10px #b26bff}
+.neon .t.ok{box-shadow:0 0 10px #1fff8a}.neon .t.mid{box-shadow:0 0 10px #ffd21f}
+.neon h1{filter:drop-shadow(0 0 8px #b26bff)}
+html.ramadan{--bg:#0a1235;--panel:#141f52;--line:#8a7430;--dim:#e5d9a8}
+.ramadan .board{background:rgba(20,31,82,.9)}
+.ramadan #bgc{opacity:.14;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none' stroke='%23ffd21f' stroke-width='1.5'%3E%3Cpath d='M20 8v8M12 24l8-8 8 8v18l-8 8-8-8zM20 50v6'/%3E%3Cpath d='M62 44a14 14 0 1 0 8 24 11 11 0 0 1-8-24z'/%3E%3C/svg%3E")}
+#tense{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0}
+#tense.on{animation:heart 1.1s ease-in-out infinite}
+@keyframes heart{0%,40%,100%{opacity:0;box-shadow:inset 0 0 60px #e0263a}10%{opacity:.75;box-shadow:inset 0 0 60px #e0263a}25%{opacity:.5;box-shadow:inset 0 0 60px #e0263a}}
+#splash{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none;animation:gone .4s 1.5s forwards}
+#splash i{font-style:normal;width:44px;height:52px;border-radius:10px;display:grid;place-items:center;font:900 30px Lalezar,Cairo,sans-serif;animation:gather .7s cubic-bezier(.22,1,.36,1) both}
+@keyframes gather{from{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--a))}}
+@keyframes gone{to{opacity:0;visibility:hidden}}
+#cardImg{width:100%;border-radius:14px;margin-top:8px;-webkit-touch-callout:default}
 </style>
 <div id="toast" role="status"></div>
 <canvas id="fx"></canvas>
@@ -187,9 +206,9 @@ const POOL={};
 for(const l in WORDS){POOL[l]={};const seen=new Set();for(const c in WORDS[l])POOL[l][c]=WORDS[l][c].split(' ').filter(w=>{const n=norm(w);if([...n].length!==5||seen.has(n))return false;seen.add(n);return true})}
 const KEYS={ar:['ضصثقفغعهخحجد','شسيبلاتنمكط','⏎ئءؤرىةوزظذ⌫'],en:['qwertyuiop','asdfghjkl','⏎zxcvbnm⌫']};
 const UI={
-ar:{title:'رُباعية',newbtn:'🔄 كلمة جديدة',hl:'اللغة',hm:'طريقة اللعب',hc:'عدد الكلمات',go:'يلا العب',one:'كلمة',four:'٤ كلمات',daily:'كلمة اليوم',free:'لعب حر',race:'سباق ٣ دقايق',tries:'المحاولات',solved:'اتحلت',time:'الوقت',short:'الكلمة لازم ٥ حروف',hint:'تلميح: الحرف «{c}» في مكانه باللوحة {b}. خصم محاولة',nohint:'مفيش تلميح متاح دلوقتي',win:'يا سلام عليك! 🎉',lose:'معلش، المرة الجاية',over:'الوقت خلص ⏱️',stats:'إحصائياتك',played:'لعبت',rate:'نسبة الفوز',streak:'ورا بعض',best:'أطول سلسلة',rbest:'أحسن سباق',dist:'كسبت في كام محاولة',set:'الإعدادات',hard:'مستوى غلس (عدد من غير أماكن)',sound:'الأصوات',light:'الوضع النهاري ☀️',vib:'الاهتزاز 📳',cat:'قسم اللعب الحر والسباق',cats:{all:'الكل',food:'أكل',place:'أماكن',thing:'حاجات',life:'من الحياة'},prize:'رسالة الجايزة (تظهر لما تكسب)',close:'تمام',share:'انسخ نتيجتك',copied:'اتنسخت ✅',copy:'انسخها من هنا',again:'العب تاني',gofree:'العب لعب حر',gift:'جايزتك 🎁',newq:'تبدأ من جديد؟',yes:'أيوه، كلمات جديدة',onlyfree:'كلمة اليوم مرة واحدة في اليوم',
+ar:{title:'رُباعية',newbtn:'🔄 كلمة جديدة',hl:'اللغة',hm:'طريقة اللعب',hc:'عدد الكلمات',go:'يلا العب',one:'كلمة',four:'٤ كلمات',daily:'كلمة اليوم',free:'لعب حر',race:'سباق ٣ دقايق',tries:'المحاولات',solved:'اتحلت',time:'الوقت',short:'الكلمة لازم ٥ حروف',hint:'تلميح: الحرف «{c}» في مكانه باللوحة {b}. خصم محاولة',nohint:'مفيش تلميح متاح دلوقتي',win:'يا سلام عليك! 🎉',lose:'معلش، المرة الجاية',over:'الوقت خلص ⏱️',stats:'إحصائياتك',played:'لعبت',rate:'نسبة الفوز',streak:'ورا بعض',best:'أطول سلسلة',rbest:'أحسن سباق',dist:'كسبت في كام محاولة',set:'الإعدادات',hard:'مستوى غلس (عدد من غير أماكن)',sound:'الأصوات',theme:'الشكل',img:'🖼️ كارت النتيجة',themes:{dark:'ليل 🌙',light:'نهار ☀️',paper:'ورق قديم 📜',neon:'نيون ⚡',ramadan:'رمضان 🏮'},vib:'الاهتزاز 📳',cat:'قسم اللعب الحر والسباق',cats:{all:'الكل',food:'أكل',place:'أماكن',thing:'حاجات',life:'من الحياة'},prize:'رسالة الجايزة (تظهر لما تكسب)',close:'تمام',share:'انسخ نتيجتك',copied:'اتنسخت ✅',copy:'انسخها من هنا',again:'العب تاني',gofree:'العب لعب حر',gift:'جايزتك 🎁',newq:'تبدأ من جديد؟',yes:'أيوه، كلمات جديدة',onlyfree:'كلمة اليوم مرة واحدة في اليوم',
 praise:['دماغك عالية','الله ينور','معلم والله','ولا غلطة']},
-en:{title:'Quartet',newbtn:'🔄 New word',hl:'Language',hm:'Mode',hc:'Words',go:'Play',one:'1 word',four:'4 words',daily:'Daily',free:'Free play',race:'3-min race',tries:'Tries',solved:'Solved',time:'Time',short:'Words have 5 letters',hint:'Hint: "{c}" is in place on board {b}. Costs one try',nohint:'No hint available now',win:'Brilliant! 🎉',lose:'Next time!',over:"Time's up ⏱️",stats:'Your stats',played:'Played',rate:'Win %',streak:'Streak',best:'Best streak',rbest:'Best race',dist:'Wins by number of tries',set:'Settings',hard:'Hard mode (counts, no positions)',sound:'Sounds',light:'Light mode ☀️',vib:'Vibration 📳',cat:'Category for free play and race',cats:{all:'All',food:'Food',place:'Places',thing:'Things',life:'Life'},prize:'Prize message (shown when you win)',close:'Done',share:'Copy result',copied:'Copied ✅',copy:'Copy it from here',again:'Play again',gofree:'Free play',gift:'Your prize 🎁',newq:'Start over?',yes:'Yes, new words',onlyfree:'The daily puzzle is once a day',praise:['Sharp mind','Well played','Superb','Flawless']}};
+en:{title:'Quartet',newbtn:'🔄 New word',hl:'Language',hm:'Mode',hc:'Words',go:'Play',one:'1 word',four:'4 words',daily:'Daily',free:'Free play',race:'3-min race',tries:'Tries',solved:'Solved',time:'Time',short:'Words have 5 letters',hint:'Hint: "{c}" is in place on board {b}. Costs one try',nohint:'No hint available now',win:'Brilliant! 🎉',lose:'Next time!',over:"Time's up ⏱️",stats:'Your stats',played:'Played',rate:'Win %',streak:'Streak',best:'Best streak',rbest:'Best race',dist:'Wins by number of tries',set:'Settings',hard:'Hard mode (counts, no positions)',sound:'Sounds',theme:'Theme',img:'🖼️ Result card',themes:{dark:'Night 🌙',light:'Day ☀️',paper:'Old paper 📜',neon:'Neon ⚡',ramadan:'Ramadan 🏮'},vib:'Vibration 📳',cat:'Category for free play and race',cats:{all:'All',food:'Food',place:'Places',thing:'Things',life:'Life'},prize:'Prize message (shown when you win)',close:'Done',share:'Copy result',copied:'Copied ✅',copy:'Copy it from here',again:'Play again',gofree:'Free play',gift:'Your prize 🎁',newq:'Start over?',yes:'Yes, new words',onlyfree:'The daily puzzle is once a day',praise:['Sharp mind','Well played','Superb','Flawless']}};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('rb.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('rb.'+k,JSON.stringify(v))}catch(e){}}};
 let prefs=Object.assign({lang:'eg',mode:'daily',hard:false,sound:true,cat:'all',prize:'',count:4},store.get('prefs',{}));
 let G,cur='',busy=false,timer=null,tiles=[],keyEls={};
@@ -261,7 +280,31 @@ function iconsFor(word){if(['فانوس','قطايف','كنافه','سوبيا',
 const buzz=p=>{if(prefs.vibrate!==false&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
 const shakeRow=el=>{if(!calm()&&el.animate)el.animate([0,-9,8,-6,4,0].map(x=>({transform:'translateX('+x+'px)'})),{duration:500})};
 function dance(){if(calm())return;[...$('boards').children].forEach((b,i)=>b.animate&&b.animate([{transform:'none'},{transform:'translateY(-14px) rotate(-3deg)'},{transform:'none'},{transform:'translateY(-9px) rotate(3deg)'},{transform:'none'}],{duration:900,delay:i*90,easing:'ease-in-out'}))}
-const theme=()=>{document.documentElement.classList.toggle('light',!!prefs.light);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=prefs.light?'#f4f1e8':'#050505'};
+const THEMES={dark:['','#050505'],light:['light','#f4f1e8'],paper:['light paper','#e9dcc0'],neon:['neon','#070018'],ramadan:['ramadan','#0a1235']};
+const themeName=()=>THEMES[prefs.theme]?prefs.theme:prefs.light?'light':'dark';
+const theme=()=>{const [c,bg]=THEMES[themeName()];document.documentElement.className=c;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=bg};
+// combo: solving guesses in a row (4 words), or wins in a row (1 word)
+function combo(hit){const one_=prefs.count===1;if(window.VS||prefs.mode==='race'||(one_&&!G.done))return;const n=hit?(one_?store.get('combo',0):G.combo||0)+1:0;if(one_)store.set('combo',n);else{G.combo=n;save()}
+  if(n>=2){toast((prefs.lang==='en'?'Combo':'كومبو')+' ×'+n+' 🔥',1500);[784,988,1175].forEach((f,i)=>beep(f,.12,.3+i*.07))}}
+// heartbeat while the last try is waiting
+setInterval(()=>{const on=!!G&&!G.done&&!busy&&!window.VS&&prefs.mode!=='race'&&G.guesses.length===maxTries()-1&&!paused()&&!document.hidden;
+  let el=$('tense');if(!el){el=document.createElement('div');el.id='tense';document.body.append(el)}el.classList.toggle('on',on);if(on){beep(70,.16);beep(60,.2,.22)}},1100);
+function resultCard(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),en=prefs.lang==='en',[,bg]=THEMES[themeName()],light=/light/.test(THEMES[themeName()][0]),ink=light?'#141414':'#fff';
+  x.fillStyle=bg;x.fillRect(0,0,1080,1350);x.strokeStyle='#ffd21f';x.lineWidth=10;x.strokeRect(30,30,1020,1290);
+  x.textAlign='center';x.direction=en?'ltr':'rtl';x.fillStyle=light?'#8a6600':'#ffd21f';x.font='900 110px Lalezar,Cairo,sans-serif';x.fillText(L().title,540,180);
+  const n=G.answers.length,race=prefs.mode==='race';x.fillStyle=ink;x.font='700 50px Cairo,sans-serif';x.fillText(prefs.mode==='daily'?today():L()[prefs.mode],540,270);
+  x.font='900 90px Cairo,sans-serif';x.direction='ltr';x.fillText(race?String(G.score+solvedCount()):(solvedCount()===prefs.count?G.guesses.length:'X')+'/'+maxTries(),540,400);
+  if(!race){const cols=n===1?1:2,bw=n===1?600:440,max=baseTries(),s=Math.min(bw/5-10,(n===1?780:370)/max-8);
+    ids().forEach(b=>{const at=solvedAt(b),left=540+(n===1?0:(b%2?250:-250))-(s*5+40)/2,top=470+Math.floor(b/cols)*420;
+      G.guesses.slice(0,at>=0?at+1:max).forEach((g,r)=>score(g,G.answers[b]).forEach((v,i)=>{x.fillStyle=v==='ok'?'#1faa59':v==='mid'?'#ffd21f':'#6b6b6b';x.fillRect(left+i*(s+10),top+r*(s+8),s,s)}))})}
+  return c}
+function showCard(){const c=resultCard();c.toBlob(async blob=>{if(!blob)return;const file=new File([blob],'rubaiya.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  if(!$('cardImg')){const i=new Image();i.id='cardImg';i.alt='';i.src=c.toDataURL();$('mImg').before(i);i.scrollIntoView({block:'nearest'})}toast(prefs.lang==='en'?'Long-press the picture to save it':'دوس مطولًا على الصورة واحفظها',3000)})}
+function splash(){if(calm())return;try{if(sessionStorage.getItem('rb.splash'))return;sessionStorage.setItem('rb.splash','1')}catch(e){}
+  const en=prefs.lang==='en',d=document.createElement('div');d.id='splash';d.dir=en?'ltr':'rtl';const C=[['#1faa59','#fff'],['#ffd21f','#000'],['#fff','#000'],['#3d3d3d','#fff']];
+  [...(en?'QUARTET':'رباعية')].forEach((ch,i)=>{const t=document.createElement('i');t.textContent=ch;t.style.cssText='background:'+C[i%4][0]+';color:'+C[i%4][1]+';animation-delay:'+i*.08+'s;--x:'+(Math.random()*240-120)+'px;--y:'+(Math.random()*400-200)+'px;--a:'+(Math.random()*180-90)+'deg';d.append(t)});
+  document.body.append(d);setTimeout(()=>d.remove(),2100)}
 function press(ch){
   if(paused()||(window.VS&&VS.locked()))return;
   if(G.done){results();return}
@@ -277,13 +320,14 @@ function submit(){
   if(prefs.mode==='race'&&!G.started){G.started=true;startTimer()}
   const over=solvedCount()===prefs.count||G.guesses.length>=maxTries();
   if(over&&prefs.mode!=='race'){G.done=true;record(solvedCount()===prefs.count)}
-  save();paint(r);if(window.VS)VS.progress();for(let i=0;i<5;i++)beep(300+i*60,.08,i*.13);
+  save();paint(r);if(window.VS)VS.progress();for(let i=0;i<5;i++){beep(1400,.018,.3+i*.13);beep(300+i*60,.08,.3+i*.13)}
   const game=G;
   setTimeout(()=>{if(game!==G)return;paint();
     for(const b of ids())if(solvedAt(b)===r)tiles[b][r].cells.forEach(c=>c.className='t ok wave');
     if(solvedCount()>before){[523,659,784].forEach((f,i)=>beep(f,.15,i*.09));buzz([50,40,90]);burst(60,iconsFor(G.answers[ids().find(b=>solvedAt(b)===r)]))}
     else if(ids().every(b=>(solvedAt(b)>=0&&solvedAt(b)<r)||score(G.guesses[r],G.answers[b]).every(x=>x==='no'))){ids().forEach(b=>shakeRow(tiles[b][r].row));buzz([40,40,40])}
     if(over&&prefs.mode!=='race'&&solvedCount()===prefs.count)dance();
+    combo(solvedCount()>before);
     if(over&&prefs.mode==='race'){toast(G.answers.join(' • '),1600);setTimeout(()=>{if(game!==G)return;G.score+=solvedCount();G.answers=pick(Math.random);G.guesses=[];G.hints=[];save();busy=false;build()},1500);return}
     busy=false;if(over)setTimeout(()=>{if(game===G)results()},700)},1250);
 }
@@ -316,17 +360,18 @@ function meaningsHTML(words,miss){const en=prefs.lang==='en',m=(window.MEAN||{})
 function results(){if(window.VS)return;const t=L(),race=prefs.mode==='race',won=!race&&solvedCount()===prefs.count;
   const head=race?t.over:won?t.win:t.lose;
   modal('<h2>'+head+'</h2>'+(won?'<p>'+t.praise[Math.floor(Math.random()*t.praise.length)]+'</p>':'')+(race?'<p>'+t.solved+': <b>'+(G.score+solvedCount())+'</b></p>':'')+
-    meaningsHTML(G.answers,b=>solvedAt(b)<0)+'<div id="gift"></div>'+statsHTML()+btn('mShare',t.share)+btn('mAgain',prefs.mode==='daily'?t.gofree:t.again)+btn('mClose',t.close,true));
+    meaningsHTML(G.answers,b=>solvedAt(b)<0)+'<div id="gift"></div>'+statsHTML()+btn('mImg',t.img)+btn('mShare',t.share)+btn('mAgain',prefs.mode==='daily'?t.gofree:t.again)+btn('mClose',t.close,true));
   if(won){burst(220,iconsFor(G.answers[0]));if(prefs.prize){const g=$('gift');g.innerHTML='<p></p><div class="words"><span></span></div>';g.firstChild.textContent=t.gift;g.querySelector('span').textContent=prefs.prize}}
+  $('mImg').onclick=showCard;
   $('mShare').onclick=()=>{const s=shareText();const fail=()=>{if($('ta'))return;const a=document.createElement('textarea');a.id='ta';a.className='field';a.rows=6;a.readOnly=true;a.value=s;$('mShare').before(a);a.select();toast(t.copy)};try{navigator.clipboard.writeText(s).then(()=>toast(t.copied),fail)}catch(e){fail()}};
   $('mAgain').onclick=()=>{close();if(prefs.mode==='daily'){prefs.mode='free';store.set('prefs',prefs);load()}else load(true)};
   $('mClose').onclick=close}
 $('bStats').onclick=e=>{e.currentTarget.blur();if(busy)return;menu(false);modal('<h2>'+L().stats+'</h2>'+statsHTML()+btn('mClose',L().close));$('mClose').onclick=close};
 $('bSet').onclick=e=>{e.currentTarget.blur();if(busy)return;menu(false);const t=L();
-  modal('<h2>'+t.set+'</h2><label class="opt">'+t.hard+'<input type="checkbox" id="oHard"></label><label class="opt">'+t.sound+'<input type="checkbox" id="oSound"></label><label class="opt">'+t.light+'<input type="checkbox" id="oLight"></label>'+(navigator.vibrate?'<label class="opt">'+t.vib+'<input type="checkbox" id="oVib"></label>':'')+'<p>'+t.cat+'</p><div class="bar"><div class="seg" id="oCat" style="flex-wrap:wrap;justify-content:center"></div></div><p>'+t.prize+'</p><input class="field" id="oPrize" maxlength="120">'+btn('mClose',t.close));
+  modal('<h2>'+t.set+'</h2><label class="opt">'+t.hard+'<input type="checkbox" id="oHard"></label><label class="opt">'+t.sound+'<input type="checkbox" id="oSound"></label><p>'+t.theme+'</p><div class="bar"><div class="seg" id="oTheme" style="flex-wrap:wrap;justify-content:center"></div></div>'+(navigator.vibrate?'<label class="opt">'+t.vib+'<input type="checkbox" id="oVib"></label>':'')+'<p>'+t.cat+'</p><div class="bar"><div class="seg" id="oCat" style="flex-wrap:wrap;justify-content:center"></div></div><p>'+t.prize+'</p><input class="field" id="oPrize" maxlength="120">'+btn('mClose',t.close));
   let cat=prefs.cat;const cats=()=>seg('oCat',Object.entries(t.cats),cat,k=>{cat=k;cats()});cats();
-  $('oHard').checked=prefs.hard;$('oSound').checked=prefs.sound;$('oLight').checked=!!prefs.light;$('oLight').onchange=()=>{prefs.light=$('oLight').checked;theme()};if($('oVib'))$('oVib').checked=prefs.vibrate!==false;$('oPrize').value=prefs.prize;
-  $('mClose').onclick=()=>{const catChanged=cat!==prefs.cat;Object.assign(prefs,{hard:$('oHard').checked,sound:$('oSound').checked,light:$('oLight').checked,vibrate:$('oVib')?$('oVib').checked:prefs.vibrate,prize:$('oPrize').value.trim(),cat});store.set('prefs',prefs);close();
+  $('oHard').checked=prefs.hard;$('oSound').checked=prefs.sound;const themes=()=>seg('oTheme',Object.keys(THEMES).map(k=>[k,t.themes[k]]),themeName(),k=>{prefs.theme=k;theme();store.set('prefs',prefs);themes()});themes();if($('oVib'))$('oVib').checked=prefs.vibrate!==false;$('oPrize').value=prefs.prize;
+  $('mClose').onclick=()=>{const catChanged=cat!==prefs.cat;Object.assign(prefs,{hard:$('oHard').checked,sound:$('oSound').checked,vibrate:$('oVib')?$('oVib').checked:prefs.vibrate,prize:$('oPrize').value.trim(),cat});store.set('prefs',prefs);close();
     if(catChanged&&prefs.mode!=='daily')load(true);else if(!G.guesses.length&&G.hard!==prefs.hard){G.hard=prefs.hard;save();build()}}};
 function newWord(){if(prefs.mode==='daily'){prefs.mode='free';store.set('prefs',prefs)}load(true)}
 $('bNew').onclick=e=>{e.currentTarget.blur();if(busy)return;const t=L();
@@ -350,7 +395,7 @@ function burst(n,icons){if(calm())return;fx.width=innerWidth;fx.height=innerHeig
 let last=0;function tick(now){const k=Math.min(3,Math.max(0,now-last)/16.7);last=now;cx.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.y<fx.height+20);for(const p of parts){p.vy+=.3*k;p.vx*=Math.pow(.99,k);p.x+=p.vx*k;p.y+=p.vy*k;p.a+=.15*k;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);if(p.e){cx.font=(p.r*2+12)+'px sans-serif';cx.fillText(p.e,-p.r,p.r)}else{cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2)}cx.restore()}raf=parts.length?requestAnimationFrame(tick):0}
 let day=today();document.addEventListener('visibilitychange',()=>{if(!window.VS&&!document.hidden&&today()!==day){day=today();if(prefs.mode==='daily'){close();load()}}});
 document.addEventListener('touchstart',()=>{},{passive:true});
-theme();load();
+theme();splash();load();
 </script>
 <script src="versus.js?v=4"></script>
 </body>
