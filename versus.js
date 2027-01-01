@@ -9,29 +9,35 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Math.random().toString(36).slice(2,10);
 let me;try{me=sessionStorage.getItem('rb.id')||uid();sessionStorage.setItem('rb.id',me)}catch(e){me=uid()}
 const params=new URLSearchParams(location.search),inDiscord=location.hostname.endsWith('discordsays.com');
-const BROKER=inDiscord?'wss://'+location.host+'/.proxy/mqtt':'wss://public.cloud.shiftr.io';
+// Discord's proxy is picky about the path, so try each form in turn
+const PROXY='wss://'+location.host;
+const BROKERS=inDiscord?['/.proxy/mqtt','/.proxy/mqtt/','/mqtt','/mqtt/'].map(p=>PROXY+p):['wss://public.cloud.shiftr.io'];
+const VER='v3';
+let netErr='';
 
 // ---- minimal MQTT 3.1.1 over WebSocket (QoS 0) ----
 const enc=new TextEncoder(),dec=new TextDecoder();
 const str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]};
 const pkt=(h,body)=>{const len=[];let n=body.length;do{let d=n%128;n=Math.floor(n/128);len.push(n?d|128:d)}while(n);return new Uint8Array([h,...len,...body])};
 function connect(topic,onMsg,onReady,onFail){
-  let ws,buf=new Uint8Array(0),ping,closed=false,ready=false,retry;
-  const failTimer=setTimeout(()=>{if(!ready){api.close();onFail()}},9000);
+  let ws,buf=new Uint8Array(0),ping,closed=false,ready=false,retry,at=0,hang;
+  netErr='';
+  const failTimer=setTimeout(()=>{if(!ready){api.close();onFail()}},inDiscord?20000:9000);
   function open(){
-    try{ws=new WebSocket(BROKER,'mqtt')}catch(e){onFail();return}
+    try{ws=new WebSocket(BROKERS[at%BROKERS.length],'mqtt')}catch(e){netErr=e.name;onFail();return}
+    const sock=ws;clearTimeout(hang);hang=setTimeout(()=>{if(!ready){netErr+=' '+(at%BROKERS.length)+':timeout';sock.close()}},4500);
     ws.binaryType='arraybuffer';buf=new Uint8Array(0);
     ws.onopen=()=>ws.send(pkt(0x10,[...str('MQTT'),4,0xC2,0,60,...str('rb'+me+uid()),...str('public'),...str('public')]));
     ws.onmessage=e=>{const a=new Uint8Array(e.data),m=new Uint8Array(buf.length+a.length);m.set(buf);m.set(a,buf.length);buf=m;
       for(;;){let i=1,len=0,mul=1,d;do{if(i>=buf.length)return;d=buf[i++];len+=(d&127)*mul;mul*=128}while(d&128);if(buf.length<i+len)return;
         const type=buf[0]>>4,body=buf.slice(i,i+len);buf=buf.slice(i+len);
-        if(type===2){ws.send(pkt(0x82,[0,1,...str(topic),0]))}
-        else if(type===9){clearInterval(ping);ping=setInterval(()=>ws.readyState===1&&ws.send(new Uint8Array([0xC0,0])),25000);if(!ready){ready=true;clearTimeout(failTimer);onReady()}}
+        if(type===2){if(body[1]){netErr+=' auth'+body[1];ws.close();return}ws.send(pkt(0x82,[0,1,...str(topic),0]))}
+        else if(type===9){clearInterval(ping);ping=setInterval(()=>ws.readyState===1&&ws.send(new Uint8Array([0xC0,0])),25000);if(!ready){ready=true;clearTimeout(failTimer);clearTimeout(hang);onReady()}}
         else if(type===3&&len<20000){const n=body[0]*256+body[1];try{onMsg(JSON.parse(dec.decode(body.slice(2+n))))}catch(e){console.warn(e)}}}};
-    ws.onclose=()=>{clearInterval(ping);if(!closed)retry=setTimeout(open,1500)};
+    ws.onclose=e=>{clearInterval(ping);clearTimeout(hang);if(!ready){netErr+=' '+(at%BROKERS.length)+':'+e.code;at++}if(!closed)retry=setTimeout(open,ready?1500:900)};
   }
   const api={send(o){if(ws&&ws.readyState===1)ws.send(pkt(0x30,[...str(topic),...enc.encode(JSON.stringify(o))]))},
-    close(){closed=true;clearTimeout(retry);clearTimeout(failTimer);clearInterval(ping);if(ws)ws.close()}};
+    close(){closed=true;clearTimeout(retry);clearTimeout(failTimer);clearTimeout(hang);clearInterval(ping);if(ws)ws.close()}};
   open();return api;
 }
 
@@ -63,7 +69,7 @@ function enter(code,how){
     else{const started=Date.now();const wait=setInterval(()=>{if(!net||isHost){clearInterval(wait);return}if(S){clearInterval(wait);return}
       if(Date.now()-started>3500){clearInterval(wait);if(how==='auto')becomeHost();else{toast(t().noroom,2500);leave()}}else sendMe()},700)}
     clearInterval(tick);lastLoop=Date.now();tick=setInterval(loop,500);
-  },()=>{toast(t().fail,3500);leave()});
+  },()=>{toast(t().fail+' ['+VER+netErr.slice(-60)+']',15000);leave()});
 }
 function becomeHost(){
   isHost=true;S={host:me,phase:'lobby',cfg,lang:prefs.lang,rid:'',round:0,total:0,answers:[],setter:'',claimed:{},left:0,
