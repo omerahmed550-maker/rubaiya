@@ -423,5 +423,6 @@ $('bHome').onclick=e=>{e.currentTarget.blur();if(!busy)showHome()};
 theme();splash();load();showHome();
 </script>
 <script src="versus.js?v=5"></script>
+<script>if('serviceWorker' in navigator&&!location.hostname.endsWith('discordsays.com'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>
