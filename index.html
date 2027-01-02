@@ -218,11 +218,16 @@ const $=id=>document.getElementById(id);
 const norm=s=>s.toLowerCase().replace(/[\u064B-\u0652]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
 const POOL={};
 for(const l in WORDS){POOL[l]={};const seen=new Set();for(const c in WORDS[l])POOL[l][c]=WORDS[l][c].split(' ').filter(w=>{const n=norm(w);if([...n].length!==5||seen.has(n))return false;seen.add(n);return true})}
+// real words for Standard Arabic and English (Egyptian stays free: no dictionary covers it)
+const DICT={},loading={};
+function loadDict(l){if((l!=='ar'&&l!=='en')||DICT[l]||loading[l])return;
+  loading[l]=fetch('words-'+l+'.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const s=new Set();for(let i=0;i+5<=t.length;i+=5)s.add(t.substr(i,5));if(s.size<1000)throw 0;DICT[l]=s}).catch(()=>{}).then(()=>{loading[l]=null})}
+function known(w){const l=prefs.lang;if(l!=='ar'&&l!=='en')return true;if(DICT[l])return DICT[l].has(norm(w));loadDict(l);return null}
 const KEYS={ar:['ضصثقفغعهخحجد','شسيبلاتنمكط','⏎ئءؤرىةوزظذ⌫'],en:['qwertyuiop','asdfghjkl','⏎zxcvbnm⌫']};
 const UI={
-ar:{title:'رُباعية',newbtn:'🔄 كلمة جديدة',hl:'اللغة',hm:'طريقة اللعب',hc:'عدد الكلمات',go:'يلا العب',one:'كلمة',four:'٤ كلمات',daily:'كلمة اليوم',free:'لعب حر',race:'سباق ٣ دقايق',tries:'المحاولات',solved:'اتحلت',time:'الوقت',short:'الكلمة لازم ٥ حروف',hint:'تلميح: الحرف «{c}» في مكانه باللوحة {b}. خصم محاولة',nohint:'مفيش تلميح متاح دلوقتي',win:'يا سلام عليك! 🎉',lose:'معلش، المرة الجاية',over:'الوقت خلص ⏱️',stats:'إحصائياتك',played:'لعبت',rate:'نسبة الفوز',streak:'ورا بعض',best:'أطول سلسلة',rbest:'أحسن سباق',dist:'كسبت في كام محاولة',set:'الإعدادات',hard:'مستوى غلس (عدد من غير أماكن)',sound:'الأصوات',theme:'الشكل',img:'🖼️ كارت النتيجة',themes:{dark:'ليل 🌙',light:'نهار ☀️',paper:'ورق قديم 📜',neon:'نيون ⚡',ramadan:'رمضان 🏮'},vib:'الاهتزاز 📳',cat:'قسم اللعب الحر والسباق',cats:{all:'الكل',food:'أكل',place:'أماكن',thing:'حاجات',life:'من الحياة'},prize:'رسالة الجايزة (تظهر لما تكسب)',close:'تمام',share:'انسخ نتيجتك',copied:'اتنسخت ✅',copy:'انسخها من هنا',again:'العب تاني',gofree:'العب لعب حر',gift:'جايزتك 🎁',newq:'تبدأ من جديد؟',yes:'أيوه، كلمات جديدة',onlyfree:'كلمة اليوم مرة واحدة في اليوم',
+ar:{title:'رُباعية',newbtn:'🔄 كلمة جديدة',hl:'اللغة',hm:'طريقة اللعب',hc:'عدد الكلمات',go:'يلا العب',one:'كلمة',four:'٤ كلمات',daily:'كلمة اليوم',free:'لعب حر',race:'سباق ٣ دقايق',tries:'المحاولات',solved:'اتحلت',time:'الوقت',short:'الكلمة لازم ٥ حروف',unknown:'الكلمة دي مش في القاموس',dictwait:'بنحمّل القاموس، جرب تاني',hint:'تلميح: الحرف «{c}» في مكانه باللوحة {b}. خصم محاولة',nohint:'مفيش تلميح متاح دلوقتي',win:'يا سلام عليك! 🎉',lose:'معلش، المرة الجاية',over:'الوقت خلص ⏱️',stats:'إحصائياتك',played:'لعبت',rate:'نسبة الفوز',streak:'ورا بعض',best:'أطول سلسلة',rbest:'أحسن سباق',dist:'كسبت في كام محاولة',set:'الإعدادات',hard:'مستوى غلس (عدد من غير أماكن)',sound:'الأصوات',theme:'الشكل',img:'🖼️ كارت النتيجة',themes:{dark:'ليل 🌙',light:'نهار ☀️',paper:'ورق قديم 📜',neon:'نيون ⚡',ramadan:'رمضان 🏮'},vib:'الاهتزاز 📳',cat:'قسم اللعب الحر والسباق',cats:{all:'الكل',food:'أكل',place:'أماكن',thing:'حاجات',life:'من الحياة'},prize:'رسالة الجايزة (تظهر لما تكسب)',close:'تمام',share:'انسخ نتيجتك',copied:'اتنسخت ✅',copy:'انسخها من هنا',again:'العب تاني',gofree:'العب لعب حر',gift:'جايزتك 🎁',newq:'تبدأ من جديد؟',yes:'أيوه، كلمات جديدة',onlyfree:'كلمة اليوم مرة واحدة في اليوم',
 praise:['دماغك عالية','الله ينور','معلم والله','ولا غلطة']},
-en:{title:'Quartet',newbtn:'🔄 New word',hl:'Language',hm:'Mode',hc:'Words',go:'Play',one:'1 word',four:'4 words',daily:'Daily',free:'Free play',race:'3-min race',tries:'Tries',solved:'Solved',time:'Time',short:'Words have 5 letters',hint:'Hint: "{c}" is in place on board {b}. Costs one try',nohint:'No hint available now',win:'Brilliant! 🎉',lose:'Next time!',over:"Time's up ⏱️",stats:'Your stats',played:'Played',rate:'Win %',streak:'Streak',best:'Best streak',rbest:'Best race',dist:'Wins by number of tries',set:'Settings',hard:'Hard mode (counts, no positions)',sound:'Sounds',theme:'Theme',img:'🖼️ Result card',themes:{dark:'Night 🌙',light:'Day ☀️',paper:'Old paper 📜',neon:'Neon ⚡',ramadan:'Ramadan 🏮'},vib:'Vibration 📳',cat:'Category for free play and race',cats:{all:'All',food:'Food',place:'Places',thing:'Things',life:'Life'},prize:'Prize message (shown when you win)',close:'Done',share:'Copy result',copied:'Copied ✅',copy:'Copy it from here',again:'Play again',gofree:'Free play',gift:'Your prize 🎁',newq:'Start over?',yes:'Yes, new words',onlyfree:'The daily puzzle is once a day',praise:['Sharp mind','Well played','Superb','Flawless']}};
+en:{title:'Quartet',newbtn:'🔄 New word',hl:'Language',hm:'Mode',hc:'Words',go:'Play',one:'1 word',four:'4 words',daily:'Daily',free:'Free play',race:'3-min race',tries:'Tries',solved:'Solved',time:'Time',short:'Words have 5 letters',unknown:'Not in the dictionary',dictwait:'Loading the dictionary, try again',hint:'Hint: "{c}" is in place on board {b}. Costs one try',nohint:'No hint available now',win:'Brilliant! 🎉',lose:'Next time!',over:"Time's up ⏱️",stats:'Your stats',played:'Played',rate:'Win %',streak:'Streak',best:'Best streak',rbest:'Best race',dist:'Wins by number of tries',set:'Settings',hard:'Hard mode (counts, no positions)',sound:'Sounds',theme:'Theme',img:'🖼️ Result card',themes:{dark:'Night 🌙',light:'Day ☀️',paper:'Old paper 📜',neon:'Neon ⚡',ramadan:'Ramadan 🏮'},vib:'Vibration 📳',cat:'Category for free play and race',cats:{all:'All',food:'Food',place:'Places',thing:'Things',life:'Life'},prize:'Prize message (shown when you win)',close:'Done',share:'Copy result',copied:'Copied ✅',copy:'Copy it from here',again:'Play again',gofree:'Free play',gift:'Your prize 🎁',newq:'Start over?',yes:'Yes, new words',onlyfree:'The daily puzzle is once a day',praise:['Sharp mind','Well played','Superb','Flawless']}};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('rb.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('rb.'+k,JSON.stringify(v))}catch(e){}}};
 let prefs=Object.assign({lang:'eg',mode:'daily',hard:false,sound:true,cat:'all',prize:'',count:4},store.get('prefs',{}));
 let G,cur='',busy=false,timer=null,tiles=[],keyEls={};
@@ -246,6 +251,7 @@ function beep(f,d=.07,when=0){if(!prefs.sound)return;try{ac=ac||new(window.Audio
 let tt;function toast(m,ms=1800){const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),ms)}
 function seg(id,items,val,fn){$(id).replaceChildren(...items.map(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',k===val);b.onclick=()=>{b.blur();if(!busy&&k!==val)fn(k)};return b}))}
 function build(){
+  loadDict(prefs.lang);
   const t=L(),en=prefs.lang==='en';document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';
   $('title').textContent=t.title;$('bNew').textContent=t.newbtn;
   $('hLang').textContent=t.hl;$('hMode').textContent=t.hm;$('hCount').textContent=t.hc;$('bPlay').textContent=t.go;$('bStats').textContent='📊 '+t.stats;$('bHome').textContent=en?'🏠 Home':'🏠 الرئيسية';$('bVs').textContent=en?'⚔️ Challenge friends':'⚔️ تحدي الصحاب';$('bSet').textContent='⚙️ '+t.set;
@@ -329,7 +335,8 @@ function press(ch){
 }
 function submit(){
   const r=G.guesses.length;
-  if([...cur].length<5){toast(L().short);beep(130,.18);buzz([40,40,40]);for(const b of ids()){const x=tiles[b][r].row;x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake')}return}
+  const ok=[...cur].length===5&&known(cur);
+  if(!ok){toast([...cur].length<5?L().short:ok===null?L().dictwait:L().unknown);beep(130,.18);buzz([40,40,40]);for(const b of ids()){const x=tiles[b][r].row;x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake')}return}
   const before=solvedCount();G.guesses.push(cur);cur='';busy=true;
   if(prefs.mode==='race'&&!G.started){G.started=true;startTimer()}
   const over=solvedCount()===prefs.count||G.guesses.length>=maxTries();
@@ -422,7 +429,7 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 $('bHome').onclick=e=>{e.currentTarget.blur();if(!busy)showHome()};
 theme();splash();load();showHome();
 </script>
-<script src="versus.js?v=5"></script>
+<script src="versus.js?v=6"></script>
 <script>if('serviceWorker' in navigator&&!location.hostname.endsWith('discordsays.com'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>

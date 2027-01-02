@@ -12,7 +12,7 @@ const params=new URLSearchParams(location.search),inDiscord=location.hostname.en
 // Discord's proxy is picky about the path, so try each form in turn
 const PROXY='wss://'+location.host;
 const BROKERS=inDiscord?['/.proxy/mqtt','/.proxy/mqtt/','/mqtt','/mqtt/'].map(p=>PROXY+p):['wss://public.cloud.shiftr.io'];
-const VER='v5';
+const VER='v6';
 let netErr='';
 
 // ---- minimal MQTT 3.1.1 over WebSocket (QoS 0) ----
@@ -239,7 +239,7 @@ function render(){
     modal_('<h2>'+x.modes.duel+'</h2><p>'+x.round+' '+(S.round+1)+'/'+S.total+'</p>'+(p&&p.hasWord||myWord?'<p>'+x.waitwords+'</p>':'<p>'+x.secret+'</p><input class="field" id="vWord" maxlength="5" autocomplete="off" style="text-align:center">'+btn('vSend',x.send))+
       '<div class="words">'+S.players.map(p=>'<span>'+esc(p.name)+(p.hasWord?' ✓':' …')+'</span>').join('')+'</div>'+leaveBtn);
     if($('vWord'))$('vWord').value=typed;
-    on('vSend',()=>{const w=$('vWord').value.trim().toLowerCase().replace(/[\u064B-\u0652]/g,'');if(!valid(w)){toast(x.bad);return}myWord=w;sendMe();shownKey='';render()});
+    on('vSend',()=>{const w=$('vWord').value.trim().toLowerCase().replace(/[\u064B-\u0652]/g,'');if(!valid(w)){toast(x.bad);return}if(!known(w)){toast(known(w)===null?L().dictwait:L().unknown);return}myWord=w;sendMe();shownKey='';render()});
   }else if(S.phase==='between'){
     bar();
     modal_('<h2>'+x.round+' '+S.round+'/'+S.total+'</h2><p>'+x.was+'</p>'+meaningsHTML(S.cfg.mode==='duel'?Object.values(S.targets):S.answers)+ranking()+leaveBtn);

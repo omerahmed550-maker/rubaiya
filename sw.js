@@ -1,14 +1,14 @@
 // offline play: newest copy when the net is there, saved copy when it isn't
-const CACHE='rubaiya-v1';
+const CACHE='rubaiya-v2';
 const FONTS='https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Lalezar&display=swap';
-const FILES=['./','index.html','meanings.js?v=1','versus.js?v=5','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const FILES=['./','index.html','meanings.js?v=1','versus.js?v=6','words-ar.txt','words-en.txt','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
   await c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})));
   try{const r=await fetch(FONTS),css=await r.clone().text();await c.put(FONTS,r);
     await Promise.all((css.match(/https:\/\/fonts\.gstatic\.com[^)]+/g)||[]).map(u=>c.add(u).catch(()=>{})))}catch(err){}
   await self.skipWaiting()})()));
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const req=e.request,url=new URL(req.url),font=/^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if(req.method!=='GET'||!(font||url.origin===location.origin))return;
